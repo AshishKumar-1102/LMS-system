@@ -1,13 +1,14 @@
 require('dotenv').config();
-const Redis = process.env.NODE_ENV === 'test'
+const useRedisMock = process.env.NODE_ENV === 'test'
+  || (process.env.NODE_ENV !== 'production' && process.env.REDIS_MOCK === 'true');
+const Redis = useRedisMock
   ? require('ioredis-mock')
   : require('ioredis');
 const logger = require('../utils/logger');
-const isTest = process.env.NODE_ENV === 'test';
 
 const redisOptions = {
-  lazyConnect: !isTest,
-  enableOfflineQueue: isTest,
+  lazyConnect: !useRedisMock,
+  enableOfflineQueue: useRedisMock,
   maxRetriesPerRequest: null, // Required by BullMQ
   retryStrategy: (attempt) => Math.min(attempt * 100, 2000),
 };
