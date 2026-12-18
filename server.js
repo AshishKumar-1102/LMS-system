@@ -37,7 +37,7 @@ const createServerLifecycle = ({
   }
 
   let server;
-  let socketInitialized = false;
+  let socketCleanupRequired = false;
   let coursePublisherTask;
   let startupPromise;
   let shutdownPromise;
@@ -67,8 +67,8 @@ const createServerLifecycle = ({
         logger.error({ err }, 'HTTP server error.');
       });
 
+      socketCleanupRequired = true;
       initSocket(server);
-      socketInitialized = true;
       coursePublisherTask = initScheduledCoursePublisher();
 
       await new Promise((resolve, reject) => {
@@ -122,7 +122,7 @@ const createServerLifecycle = ({
       if (coursePublisherTask) {
         await attempt('Scheduled course publisher', () => coursePublisherTask.stop());
       }
-      if (socketInitialized) {
+      if (socketCleanupRequired) {
         await attempt('Socket.IO', closeSocket);
       }
       await attempt('HTTP server', closeHttpServer);
